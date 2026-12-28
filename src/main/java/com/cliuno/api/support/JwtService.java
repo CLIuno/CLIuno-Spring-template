@@ -6,19 +6,32 @@ import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
+
     private final SecretKey accessKey;
     private final SecretKey refreshKey;
 
     public JwtService(
             @Value("${cliuno.jwt.secret}") String secret,
             @Value("${cliuno.jwt.refresh-secret}") String refreshSecret) {
-        this.accessKey = Keys.hmacShaKeyFor(pad(secret));
-        this.refreshKey = Keys.hmacShaKeyFor(pad(refreshSecret));
+        this.accessKey = key("JWT_SECRET_KEY", secret);
+        this.refreshKey = key("REFRESH_JWT_SECRET_KEY", refreshSecret);
+    }
+
+    // Random per process when unset, so there is no public default to sign tokens with.
+    private static SecretKey key(String name, String secret) {
+        if (secret.isBlank()) {
+            log.warn("{} is not set; using a random one until restart", name);
+            return Jwts.SIG.HS256.key().build();
+        }
+        return Keys.hmacShaKeyFor(pad(secret));
     }
 
     private static byte[] pad(String secret) {

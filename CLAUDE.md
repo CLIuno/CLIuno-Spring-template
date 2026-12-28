@@ -14,7 +14,7 @@ java -jar target/cliuno-spring-template-2.0.1.jar
 ```
 
 SQLite `db.sqlite` auto-creates (`ddl-auto=update`; delete for a reset). JWT secrets:
-`JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` env (dev defaults exist).
+`JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` env (random until restart when unset).
 
 ## Structure
 
